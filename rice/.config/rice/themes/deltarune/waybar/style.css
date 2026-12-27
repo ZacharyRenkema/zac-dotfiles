@@ -1,0 +1,225 @@
+/* waybar style: floating pills, mission_console palette on GitHub Dark.
+   Saves reload live (reload_style_on_change in config.jsonc).
+   GTK CSS reference: https://docs.gtk.org/gtk3/css-properties.html */
+
+@define-color bg       #0d1117;
+@define-color surface  #161b22;
+@define-color border   #30363d;
+@define-color text     #c9d1d9;
+@define-color bright   #e6edf3;
+@define-color muted    #6e7681;
+@define-color lavender #8b95a7;
+@define-color red      #c2645f;
+@define-color peach    #d19a4b;
+@define-color yellow   #b8b06a;
+@define-color green    #7fa37a;
+@define-color sapphire #6f9aa8;
+
+/* Inter for text. Icons come from the Propo (proportional) Nerd Font, whose
+   icons take up their real width, so they do not crowd the text next to them.
+   tnum gives every digit the same width, so numbers do not jiggle as they change. */
+* {
+  font-family: "Inter", "FiraCode Nerd Font Propo", "FiraCode Nerd Font", sans-serif;
+  font-size: 13px;
+  font-weight: 500;
+  font-feature-settings: "tnum";
+  border: none;
+  border-radius: 0;
+  min-height: 0;
+  box-shadow: none;
+  text-shadow: none;
+}
+
+/* The bar itself is invisible, only the pills show */
+window#waybar {
+  background: transparent;
+  color: @text;
+}
+
+tooltip {
+  background-color: @surface;
+  border: 1px solid @border;
+  border-radius: 10px;
+}
+
+tooltip label {
+  color: @text;
+}
+
+/* Space between the screen edges and the outer pills */
+.modules-left {
+  margin-left: 8px;
+}
+
+.modules-right {
+  margin-right: 8px;
+}
+
+/* Every module is its own pill */
+#custom-launcher,
+#workspaces,
+#taskbar,
+#clock,
+#tray,
+#pulseaudio,
+#backlight,
+#network,
+#bluetooth,
+#battery,
+#custom-notifications,
+#custom-recording,
+#custom-power {
+  background-color: alpha(@bg, 0.88);
+  border: 1px solid @border;
+  border-radius: 999px;
+  padding: 0 12px;
+  margin: 5px 3px 0 3px;
+}
+
+/* No empty pill when there are no windows or tray icons */
+#taskbar.empty,
+#tray.empty {
+  background: transparent;
+  border: none;
+  padding: 0;
+  margin: 0;
+}
+
+/* Notification bell turns orange when something is waiting */
+#custom-notifications {
+  color: @lavender;
+  font-size: 15px;
+}
+
+#custom-notifications.notification,
+#custom-notifications.dnd-notification {
+  color: @peach;
+}
+
+#custom-notifications:hover {
+  background-color: @surface;
+}
+
+/* Recording indicator next to the clock */
+#custom-recording {
+  color: @red;
+  border-color: @red;
+}
+
+/* Launcher and power buttons */
+#custom-launcher {
+  color: @lavender;
+  font-size: 16px;
+  padding: 0 14px 0 12px;
+}
+
+#custom-power {
+  color: @red;
+  font-size: 15px;
+  padding: 0 14px 0 12px;
+}
+
+#custom-launcher:hover,
+#custom-power:hover {
+  background-color: @surface;
+}
+
+/* Workspaces: small inner pills, active one is filled */
+#workspaces {
+  padding: 0 4px;
+}
+
+#workspaces button {
+  padding: 0 8px;
+  margin: 3px 1px;
+  color: @muted;
+  background: transparent;
+  border-radius: 999px;
+}
+
+#workspaces button.active {
+  color: @bright;
+  background: alpha(@lavender, 0.25);
+}
+
+#workspaces button.empty {
+  color: @border;
+}
+
+#workspaces button:hover {
+  background: @surface;
+}
+
+/* App bar: focused window gets a filled inner pill */
+#taskbar {
+  padding: 0 4px;
+}
+
+#taskbar button {
+  padding: 0 6px;
+  margin: 3px 1px;
+  background: transparent;
+  border-radius: 999px;
+}
+
+#taskbar button.active {
+  background: alpha(@sapphire, 0.25);
+}
+
+#taskbar button:hover {
+  background: @surface;
+}
+
+/* Center clock */
+#clock {
+  color: @bright;
+  padding: 0 16px;
+}
+
+/* Status modules */
+#pulseaudio {
+  color: @sapphire;
+}
+
+#pulseaudio.muted {
+  color: @muted;
+}
+
+#backlight {
+  color: @yellow;
+}
+
+#network {
+  color: @green;
+}
+
+#network.disconnected {
+  color: @red;
+}
+
+#bluetooth {
+  color: @lavender;
+}
+
+#bluetooth.off,
+#bluetooth.disabled {
+  color: @muted;
+}
+
+#battery {
+  color: @green;
+}
+
+#battery.charging,
+#battery.plugged {
+  color: @sapphire;
+}
+
+#battery.warning:not(.charging) {
+  color: @peach;
+}
+
+#battery.critical:not(.charging) {
+  color: @red;
+  border-color: @red;
+}

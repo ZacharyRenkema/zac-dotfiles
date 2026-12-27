@@ -1,0 +1,7 @@
+[Desktop Entry]
+Type=Application
+Name=Rice theme for GNOME
+Comment=GNOME shares kitty, Starship and GTK colors with Hyprland, so it always uses the workstation theme
+Exec=/home/zacharyrenkema/.local/bin/rice-theme workstation
+OnlyShowIn=GNOME;
+NoDisplay=true

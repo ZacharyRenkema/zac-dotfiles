@@ -1,0 +1,46 @@
+#!/bin/sh
+# Picks which theme folder every app reads its look from.
+# Apps reach their look files through ~/.config/rice/current, a link to
+# one folder in ~/.config/rice/themes. This script only moves that link.
+#
+#   rice-theme              show the active theme and the ones available
+#   rice-theme deltarune    point current at themes/deltarune
+#   rice-theme --boot       used at login: pick $RICE_THEME (default
+#                           workstation), once per login, so a later
+#                           hyprctl reload keeps a theme you chose by hand
+#
+# Running apps keep their old look until they reload or restart.
+set -eu
+
+RICE="$HOME/.config/rice"
+BOOT=0
+
+if [ "${1:-}" = "--boot" ]; then
+    marker="${XDG_RUNTIME_DIR:-/tmp}/rice-theme.${XDG_SESSION_ID:-0}"
+    [ -e "$marker" ] && exit 0
+    BOOT=1
+    set -- "${RICE_THEME:-workstation}"
+fi
+
+if [ $# -eq 0 ]; then
+    echo "active: $(basename "$(readlink "$RICE/current" 2>/dev/null || echo none)")"
+    echo "themes: $(ls "$RICE/themes" | tr '\n' ' ')"
+    exit 0
+fi
+
+theme="$1"
+if [ ! -d "$RICE/themes/$theme" ]; then
+    echo "rice-theme: no theme named '$theme' in $RICE/themes" >&2
+    # At login a missing theme falls back so the session still has a look
+    [ "$BOOT" -eq 1 ] || exit 1
+    theme=workstation
+fi
+
+# Relative target: it resolves inside ~/.config/rice wherever that lives
+ln -sfn "themes/$theme" "$RICE/current"
+
+if [ "$BOOT" -eq 1 ]; then
+    : > "$marker"
+else
+    echo "rice-theme: now $theme (restart apps or log out to see it everywhere)"
+fi

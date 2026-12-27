@@ -1,6 +1,7 @@
 # Walker settings. Only what differs from the defaults goes here,
 # the full default list is at ~/.local/src/walker/resources/config.toml
-theme = "blackglass"
+# themes/rice links to the active rice theme (~/.config/rice/current/walker)
+theme = "rice"
 
 # No F1/F2 labels on results
 hide_quick_activation = true

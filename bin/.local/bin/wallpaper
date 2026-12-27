@@ -1,10 +1,14 @@
 #!/bin/sh
 # Animated wallpaper on every connected monitor, one process per monitor.
 # Separate processes keep each screen fully independent.
-# Change the wallpaper or flags here. Safe to re-run: it restarts cleanly.
+# The wallpaper and flags come from the active theme, in
+# ~/.config/rice/current/wallpaper/wallpaper.conf. The values below are
+# the fallback if that file is missing. Safe to re-run: it restarts cleanly.
 # autostart.lua runs it at login and when a monitor is plugged in or removed.
 WALLPAPER=1553726839
 FLAGS="--fps 30 --silent --nearest"
+THEME_CONF="$HOME/.config/rice/current/wallpaper/wallpaper.conf"
+[ -f "$THEME_CONF" ] && . "$THEME_CONF"
 
 # One run at a time, plugging in a monitor can fire several events at once
 exec 9>"${XDG_RUNTIME_DIR:-/tmp}/wallpaper.lock"

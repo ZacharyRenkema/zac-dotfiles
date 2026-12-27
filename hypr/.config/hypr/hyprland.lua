@@ -3,10 +3,12 @@
 -- does not stop the others from loading.
 -- Modules live in ./modules and load in this order.
 
+require("modules.rice")
 require("modules.monitors")
 require("modules.env")
-require("modules.look")
-require("modules.animations")
+package.path = os.getenv("HOME") .. "/.config/rice/current/?.lua;" .. package.path
+require("hypr.look")
+require("hypr.animations")
 require("modules.input")
 require("modules.binds")
 require("modules.desktop")
