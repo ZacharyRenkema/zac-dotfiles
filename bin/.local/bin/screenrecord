@@ -1,0 +1,97 @@
+#!/bin/sh
+# Screen recording with wf-recorder. Run once to start, run again to stop.
+# Usage: screenrecord area | screen | workspace   [audio | mic | both]
+#   area       drag to pick a region (Escape cancels)
+#   screen     the whole monitor you are on
+#   workspace  the workspace you are on, in the background: it moves to an
+#              invisible 1920x1080 monitor (REC-1) so you can keep working
+#              elsewhere, and comes back when the recording stops
+#   audio      also record what you hear (all system sound, not the mic)
+#   mic        also record your microphone
+#   both       system sound and microphone mixed (use headphones, or the
+#              mic picks up the speakers and you get an echo)
+# Saved to ~/Videos/Recordings. Waybar shows REC while it runs.
+DIR="$HOME/Videos/Recordings"
+mkdir -p "$DIR"
+
+# Already recording: stop it. The running copy of this script sends the notification.
+if pgrep -x wf-recorder >/dev/null; then
+    pkill -INT -x wf-recorder
+    exit 0
+fi
+
+FILE="$DIR/$(date +%Y-%m-%d_%H-%M-%S).mp4"
+MODE=${1:-area}
+AUDIO=$2
+WS=""
+
+case "$MODE" in
+    area)
+        GEOM=$(slurp -d -b '#0d111766' -c '#c2645fff' -w 2) || exit 0
+        set -- -g "$GEOM"
+        ;;
+    screen)
+        set -- -o "$(hyprctl activeworkspace -j | jq -r '.monitor')"
+        ;;
+    workspace)
+        WS=$(hyprctl activeworkspace -j | jq -r '.id')
+        HOME_MON=$(hyprctl activeworkspace -j | jq -r '.monitor')
+        hyprctl output create headless REC-1 >/dev/null
+        sleep 0.5
+        hyprctl dispatch "hl.dsp.workspace.move({ workspace = \"$WS\", monitor = \"REC-1\" })" >/dev/null
+        # Moving the active workspace drags focus and the cursor along to REC-1.
+        # Send both back to the real screen.
+        hyprctl dispatch "hl.dsp.focus({ monitor = \"$HOME_MON\" })" >/dev/null
+        sleep 0.3
+        set -- -o REC-1
+        ;;
+    *)
+        echo "usage: screenrecord area|screen|workspace [audio]" >&2
+        exit 1
+        ;;
+esac
+
+SPEAKERS="$(pactl get-default-sink).monitor"
+MICROPHONE="$(pactl get-default-source)"
+MIX_MODULES=""
+
+case "$AUDIO" in
+    audio|system)
+        set -- "$@" --audio="$SPEAKERS"
+        ;;
+    mic)
+        set -- "$@" --audio="$MICROPHONE"
+        ;;
+    both)
+        # wf-recorder takes one audio input, so mix both into a silent virtual sink
+        MIX_MODULES="$(pactl load-module module-null-sink sink_name=screenrecord_mix sink_properties=device.description=ScreenrecordMix)"
+        MIX_MODULES="$MIX_MODULES $(pactl load-module module-loopback source="$SPEAKERS" sink=screenrecord_mix latency_msec=20)"
+        MIX_MODULES="$MIX_MODULES $(pactl load-module module-loopback source="$MICROPHONE" sink=screenrecord_mix latency_msec=20)"
+        set -- "$@" --audio=screenrecord_mix.monitor
+        ;;
+esac
+
+# yuv420p keeps the file playable everywhere (Discord, browsers, phones)
+wf-recorder "$@" -c libx264 -p preset=veryfast -p crf=23 -x yuv420p -f "$FILE" >/dev/null 2>&1 &
+PID=$!
+sleep 0.3
+pkill -RTMIN+8 waybar
+wait "$PID"
+pkill -RTMIN+8 waybar
+
+# Remove the virtual mixer used by "both"
+for m in $MIX_MODULES; do
+    pactl unload-module "$m"
+done
+
+# Workspace mode: bring the workspace back and remove the invisible monitor
+if [ -n "$WS" ]; then
+    hyprctl dispatch "hl.dsp.workspace.move({ workspace = \"$WS\", monitor = \"$HOME_MON\" })" >/dev/null
+    hyprctl output remove REC-1 >/dev/null
+fi
+
+[ -s "$FILE" ] || exit 1
+ACTION=$(notify-send -a "Screen recording" -i video-x-generic --action=default=Open \
+    "Recording saved" "$(basename "$FILE")")
+[ "$ACTION" = "default" ] && xdg-open "$FILE"
+exit 0

@@ -1,0 +1,51 @@
+diff --git a/src/WallpaperEngine/Render/Wallpapers/CScene.cpp b/src/WallpaperEngine/Render/Wallpapers/CScene.cpp
+index ab63d78..4192300 100644
+--- a/src/WallpaperEngine/Render/Wallpapers/CScene.cpp
++++ b/src/WallpaperEngine/Render/Wallpapers/CScene.cpp
+@@ -22,6 +22,36 @@ using namespace WallpaperEngine::Data::Model;
+ using namespace WallpaperEngine::Data::Parsers;
+ using namespace WallpaperEngine::Render::Wallpapers;
+ 
++namespace {
++// Wallpaper Engine hides every child of a hidden group or layer, so walk up
++// the parent chain and stop at the first hidden ancestor.
++bool isAncestryVisible (const CScene& scene, const Object& object) {
++    std::optional<int> parentId = object.parent;
++
++    for (int depth = 0; parentId.has_value () && depth < 64; depth++) {
++	const CObject* parent = scene.getObject (parentId.value ());
++
++	if (parent == nullptr) {
++	    break;
++	}
++
++	const Object& data = parent->getObject ();
++
++	if (data.is<Image> ()) {
++	    if (!data.as<Image> ()->visible->value->getBool ()) {
++		return false;
++	    }
++	} else if (data.groupVisible != nullptr && !data.groupVisible->value->getBool ()) {
++	    return false;
++	}
++
++	parentId = data.parent;
++    }
++
++    return true;
++}
++} // namespace
++
+ CScene::CScene (
+     const Wallpaper& wallpaper, RenderContext& context, AudioContext& audioContext,
+     const WallpaperState::TextureUVsScaling& scalingMode, const uint32_t& clampMode
+@@ -361,6 +391,9 @@ void CScene::renderFrame (const glm::ivec4& viewport) {
+ 	if (std::ranges::find (debug.skipObjects, cur->getId ()) != debug.skipObjects.end ()) {
+ 	    continue;
+ 	}
++	if (!isAncestryVisible (*this, cur->getObject ())) {
++	    continue;
++	}
+ 
+ 	cur->render ();
+     }

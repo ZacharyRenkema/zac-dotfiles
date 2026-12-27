@@ -1,0 +1,28 @@
+# Power menu for Walker: walker -m menus:power
+# Opened by the power pill on the bar and the power button in the
+# notification panel. Enter runs the highlighted entry.
+name = "power"
+name_pretty = "Power"
+icon = "system-shutdown"
+action = "%VALUE%"
+fixed_order = true
+
+[[entries]]
+text = "Suspend"
+icon = "system-suspend"
+value = "systemctl suspend"
+
+[[entries]]
+text = "Log out"
+icon = "system-log-out"
+value = "hyprctl dispatch 'hl.dsp.exit()'"
+
+[[entries]]
+text = "Restart"
+icon = "system-reboot"
+value = "systemctl reboot"
+
+[[entries]]
+text = "Shut down"
+icon = "system-shutdown"
+value = "systemctl poweroff"

@@ -1,0 +1,128 @@
+/* Black glass Walker theme.
+   Adapted from 01_blackglass in github.com/rahulkumarparida/Walker-themes,
+   which was written for Omarchy. Changes for this setup:
+   - colors defined here instead of importing Omarchy's color file
+   - Inter (the system font) instead of the generic monospace, Nerd Font for icons
+   - second line under results shown (the original hid it)
+   - nearly solid dark panel with a dark shadow instead of the see-through
+     gradient and white glow, so content stays readable over any background
+   - keybind hint selectors renamed for Walker 2.17 (.keybinds)
+   - backdrop-filter removed, GTK does not support it (blur comes from Hyprland) */
+
+@define-color text          #e6edf3;
+@define-color selected-text #ffffff;
+@define-color hint-text     #8b949e;
+
+* {
+  all: unset;
+}
+
+* {
+  font-family: "Inter", "FiraCode Nerd Font Propo", sans-serif;
+  font-size: 18px;
+  font-weight: 500;
+  color: @text;
+}
+
+scrollbar {
+  opacity: 0;
+}
+
+.normal-icons {
+  -gtk-icon-size: 16px;
+}
+
+.large-icons {
+  -gtk-icon-size: 32px;
+}
+
+/* The panel: nearly solid dark, so what is behind never fights the text.
+   The last number in the background line is how see-through it is (0 to 1). */
+.box-wrapper {
+  background: rgba(13, 17, 23, 0.96);
+  border-radius: 16px;
+  border: 1px solid #30363d;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.55);
+  padding: 12px;
+}
+
+.search-container {
+  background: transparent;
+  padding: 10px;
+}
+
+.input placeholder {
+  opacity: 1;
+}
+
+.input:focus,
+.input:active {
+  box-shadow: none;
+  outline: none;
+}
+
+/* Results: the highlighted row gets a soft rounded fill */
+child:hover .item-box {
+  background: rgba(255, 255, 255, 0.03);
+  border-radius: 10px;
+}
+
+child:selected .item-box {
+  background: rgba(255, 255, 255, 0.07);
+  border-radius: 10px;
+}
+
+child:selected .item-box * {
+  color: @selected-text;
+}
+
+.item-box {
+  padding-left: 14px;
+}
+
+.item-text-box {
+  all: unset;
+  padding: 10px 0;
+}
+
+/* Second line under a result: device state in the Bluetooth, audio and
+   Wi-Fi menus, the keys in the cheat sheet */
+.item-subtext {
+  font-size: 12px;
+  font-weight: 400;
+  color: @hint-text;
+  margin-top: 2px;
+}
+
+.item-image,
+.item-image-text {
+  margin-right: 14px;
+  -gtk-icon-transform: scale(0.9);
+}
+
+.current {
+  font-style: italic;
+}
+
+/* Right-click / action menus */
+popover {
+  background: rgba(13, 17, 23, 0.98);
+  border: 1px solid #30363d;
+  border-radius: 12px;
+  padding: 8px;
+}
+
+/* Keybind hints along the bottom (hidden in config.toml, kept subtle if shown) */
+.keybinds {
+  padding: 10px;
+  margin-top: 10px;
+}
+
+.keybinds * {
+  font-size: 12px;
+  color: @hint-text;
+}
+
+.keybind-button {
+  margin-right: 12px;
+}

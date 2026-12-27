@@ -1,0 +1,23 @@
+#!/bin/sh
+# Animated wallpaper on every connected monitor, one process per monitor.
+# Separate processes keep each screen fully independent.
+# Change the wallpaper or flags here. Safe to re-run: it restarts cleanly.
+# autostart.lua runs it at login and when a monitor is plugged in or removed.
+WALLPAPER=1553726839
+FLAGS="--fps 30 --silent --nearest"
+
+# One run at a time, plugging in a monitor can fire several events at once
+exec 9>"${XDG_RUNTIME_DIR:-/tmp}/wallpaper.lock"
+flock 9
+
+SCREENS=$(hyprctl monitors | awk '/^Monitor /{print $2}')
+
+# Hyprland not ready yet (very early in login), the next event will retry
+[ -n "$SCREENS" ] || exit 0
+
+pkill -f "build/output/linux-wallpaperengine"
+sleep 0.5
+
+for m in $SCREENS; do
+    "$HOME/.local/bin/linux-wallpaperengine" --screen-root "$m" $FLAGS "$WALLPAPER" 9>&- >/dev/null 2>&1 &
+done

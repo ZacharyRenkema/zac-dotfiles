@@ -1,0 +1,177 @@
+// waybar config for Hyprland
+// Docs: man waybar, plus one page per module, e.g. man waybar-hyprland-workspaces
+// Reload after editing this file: pkill -SIGUSR2 waybar
+// (style.css reloads on its own when saved)
+{
+  "layer": "top",
+  "position": "top",
+  "height": 32,
+  "spacing": 0,
+  "reload_style_on_change": true,
+
+  "modules-left": ["custom/launcher", "hyprland/workspaces", "wlr/taskbar"],
+  "modules-center": ["clock", "custom/recording"],
+  "modules-right": ["tray", "pulseaudio", "backlight", "network", "bluetooth", "battery", "custom/notifications", "custom/power"],
+
+  // App launcher button (same as tapping Super)
+  "custom/launcher": {
+    "format": "",
+    "tooltip-format": "Apps (or tap Super)",
+    "on-click": "$HOME/.local/bin/walker-open"
+  },
+
+  // Workspaces 1-5 always shown, more appear when used
+  "hyprland/workspaces": {
+    "format": "{name}",
+    "persistent-workspaces": {
+      "*": 5
+    },
+    "on-click": "activate"
+  },
+
+  // App bar: one icon per open window
+  // left click = focus, middle click = close, right click = minimize/restore
+  "wlr/taskbar": {
+    "format": "{icon}",
+    "icon-size": 18,
+    "tooltip-format": "{title}",
+    "on-click": "activate",
+    "on-click-middle": "close",
+    "on-click-right": "minimize-raise"
+  },
+
+  // Hover for a calendar
+  "clock": {
+    "format": "{:%a %d %b  %H:%M}",
+    "tooltip-format": "<tt>{calendar}</tt>",
+    "calendar": {
+      "mode": "month",
+      "format": {
+        "today": "<span color='#e6edf3'><b><u>{}</u></b></span>"
+      }
+    }
+  },
+
+  // Wi-Fi and Bluetooth tray icons (nm-applet, blueman-applet)
+  "tray": {
+    "icon-size": 16,
+    "spacing": 8
+  },
+
+  // Click = sound mixer, right click = mute, scroll = volume (with the popup bar)
+  "pulseaudio": {
+    "format": "{icon} {volume}%",
+    "format-muted": "󰖁 mute",
+    "format-icons": {
+      "default": [
+        "󰕿",
+        "󰖀",
+        "󰕾"
+      ]
+    },
+    "on-click": "pavucontrol",
+    "on-click-right": "$HOME/.local/bin/osd volume mute",
+    "on-scroll-up": "$HOME/.local/bin/osd volume up",
+    "on-scroll-down": "$HOME/.local/bin/osd volume down"
+  },
+
+  // Screen brightness. Scroll on it to change
+  "backlight": {
+    "format": "󰖨 {percent}%",
+    "tooltip-format": "Screen brightness (scroll to change)",
+    "on-scroll-up": "$HOME/.local/bin/osd brightness up",
+    "on-scroll-down": "$HOME/.local/bin/osd brightness down"
+  },
+
+  // Interface and IP. Hover = network name, signal, gateway.
+  // Click = Wi-Fi menu, right click = full network settings
+  "network": {
+    "format-wifi": "{icon} {ifname} {ipaddr}",
+    "format-ethernet": "󰈀 {ifname} {ipaddr}",
+    "format-linked": "󰈀 {ifname} no ip",
+    "format-disconnected": "󰤭 offline",
+    "format-icons": [
+      "󰤟",
+      "󰤢",
+      "󰤥",
+      "󰤨"
+    ],
+    "tooltip-format-wifi": "{essid} ({signalStrength}%)\n{ifname}  {ipaddr}/{cidr}\ngateway {gwaddr}",
+    "tooltip-format-ethernet": "{ifname}  {ipaddr}/{cidr}\ngateway {gwaddr}",
+    "on-click": "$HOME/.local/bin/walker -m menus:wifi --nosearch --nohints --width 520 --maxheight 560",
+    "on-click-right": "nm-connection-editor"
+  },
+
+  // Click = Bluetooth manager
+  "bluetooth": {
+    "format": "󰂯",
+    "format-off": "󰂲",
+    "format-disabled": "󰂲",
+    "format-connected": "󰂱 {device_alias}",
+    "tooltip-format-connected": "{device_enumerate}",
+    "tooltip-format-enumerate-connected": "{device_alias}",
+    "on-click": "blueman-manager"
+  },
+
+  "battery": {
+    "states": {
+      "warning": 25,
+      "critical": 10
+    },
+    "format": "{icon} {capacity}%",
+    "format-charging": "󰂄 {capacity}%",
+    "format-plugged": "󰚥 {capacity}%",
+    "format-icons": [
+      "󰁺",
+      "󰁻",
+      "󰁼",
+      "󰁽",
+      "󰁾",
+      "󰁿",
+      "󰂀",
+      "󰂁",
+      "󰂂",
+      "󰁹"
+    ],
+    "tooltip-format": "{timeTo}"
+  },
+
+  // Click = lock / suspend / log out / reboot / shut down
+  // Shows REC while a screen recording runs (hidden otherwise). Click = stop.
+  // The screenrecord script refreshes it with signal 8.
+  "custom/recording": {
+    "exec": "pgrep -x wf-recorder >/dev/null && echo '󰑋 REC' || true",
+    "interval": "once",
+    "signal": 8,
+    "on-click": "$HOME/.local/bin/screenrecord",
+    "tooltip": false
+  },
+
+  // Notification center (SwayNC). Click = open panel, right click = do not disturb
+  "custom/notifications": {
+    "format": "{icon}",
+    "format-icons": {
+      "none": "󰂜",
+      "notification": "󱅫",
+      "dnd-none": "󰪑",
+      "dnd-notification": "󰂛",
+      "inhibited-none": "󰂜",
+      "inhibited-notification": "󱅫",
+      "dnd-inhibited-none": "󰪑",
+      "dnd-inhibited-notification": "󰂛"
+    },
+    "return-type": "json",
+    "exec-if": "which swaync-client",
+    "exec": "swaync-client -swb",
+    "on-click": "swaync-client -t -sw",
+    "on-click-right": "swaync-client -d -sw",
+    "escape": true,
+    "tooltip": false
+  },
+
+  "custom/power": {
+    "format": "󰐥",
+    "tooltip-format": "Power menu",
+    "on-click": "$HOME/.local/bin/walker -m menus:power --nosearch --nohints --width 360 --maxheight 360"
+  }
+}

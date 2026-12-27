@@ -1,0 +1,57 @@
+#!/bin/sh
+# Volume and brightness keys: change the level, then show a small popup
+# with a bar (a SwayNC notification that replaces itself and stays out of
+# the notification history).
+# Usage: osd volume up|down|mute
+#        osd mic mute
+#        osd brightness up|down
+STEP=5
+
+popup() {
+    # $1 popup id, $2 icon, $3 title, $4 level 0-100
+    notify-send -e -a OSD -u low -t 1200 -i "$2" \
+        -h string:x-canonical-private-synchronous:"$1" \
+        -h int:value:"$4" "$3"
+}
+
+case "$1 $2" in
+    "volume up")       wpctl set-volume -l 1 @DEFAULT_AUDIO_SINK@ "$STEP%+" ;;
+    "volume down")     wpctl set-volume @DEFAULT_AUDIO_SINK@ "$STEP%-" ;;
+    "volume mute")     wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle ;;
+    "mic mute")        wpctl set-mute @DEFAULT_AUDIO_SOURCE@ toggle ;;
+    "brightness up")   brightnessctl -q -e4 -n2 set "$STEP%+" ;;
+    "brightness down") brightnessctl -q -e4 -n2 set "$STEP%-" ;;
+    *)
+        echo "usage: osd volume up|down|mute | osd mic mute | osd brightness up|down" >&2
+        exit 1
+        ;;
+esac
+
+case "$1" in
+    volume)
+        # wpctl prints "Volume: 0.45" or "Volume: 0.45 [MUTED]"
+        STATE=$(wpctl get-volume @DEFAULT_AUDIO_SINK@)
+        LEVEL=$(echo "$STATE" | awk '{printf "%d", $2 * 100 + 0.5}')
+        if echo "$STATE" | grep -q MUTED; then
+            popup volume audio-volume-muted-symbolic "Muted" 0
+        elif [ "$LEVEL" -ge 66 ]; then
+            popup volume audio-volume-high-symbolic "Volume $LEVEL%" "$LEVEL"
+        elif [ "$LEVEL" -ge 33 ]; then
+            popup volume audio-volume-medium-symbolic "Volume $LEVEL%" "$LEVEL"
+        else
+            popup volume audio-volume-low-symbolic "Volume $LEVEL%" "$LEVEL"
+        fi
+        ;;
+    mic)
+        if wpctl get-volume @DEFAULT_AUDIO_SOURCE@ | grep -q MUTED; then
+            popup mic microphone-sensitivity-muted-symbolic "Microphone off" 0
+        else
+            popup mic microphone-sensitivity-high-symbolic "Microphone on" 100
+        fi
+        ;;
+    brightness)
+        # brightnessctl -m prints "device,class,current,72%,max"
+        LEVEL=$(brightnessctl -m | cut -d, -f4 | tr -d %)
+        popup brightness display-brightness-symbolic "Brightness $LEVEL%" "$LEVEL"
+        ;;
+esac

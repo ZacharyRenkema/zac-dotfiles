@@ -5,7 +5,7 @@ font_size        11.0
 # ----- Window -----
 window_padding_width 6
 background_opacity 0.92
-wayland_titlebar_color background
+# wayland_titlebar_color background
 
 # ----- Cursor -----
 cursor_shape beam
@@ -35,3 +35,9 @@ map alt+down neighboring_window down
 # Main
 shell /usr/bin/zsh
 
+
+
+# BEGIN_KITTY_THEME
+# Argonaut
+include current-theme.conf
+# END_KITTY_THEME

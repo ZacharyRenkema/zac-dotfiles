@@ -1,0 +1,4 @@
+#!/bin/sh
+# Opens (or closes) Walker instantly through the running service's socket.
+# Falls back to the normal command when the service is not running.
+nc -U "$XDG_RUNTIME_DIR/walker/walker.sock" </dev/null 2>/dev/null || exec "$HOME/.local/bin/walker" "$@"

@@ -1,0 +1,333 @@
+/* GTK3 app colors: mission_console palette, to match waybar, Walker and SwayNC.
+   Applies to GTK3 apps: the sound mixer (pavucontrol), Bluetooth manager
+   (blueman), network settings (nm-connection-editor) and similar.
+   Rules here sit on top of the GTK theme (Yaru-dark), so they win.
+   Apps read this when they start: close and reopen an app to see changes. */
+
+@define-color mc_bg      #0d1117;
+@define-color mc_surface #161b22;
+@define-color mc_raised  #21262d;
+@define-color mc_border  #30363d;
+@define-color mc_text    #c9d1d9;
+@define-color mc_bright  #e6edf3;
+@define-color mc_muted   #8b949e;
+@define-color mc_accent  #6f9aa8;
+@define-color mc_red     #c2645f;
+
+/* Named colors some apps use directly */
+@define-color theme_bg_color #0d1117;
+@define-color theme_fg_color #c9d1d9;
+@define-color theme_base_color #161b22;
+@define-color theme_text_color #c9d1d9;
+@define-color theme_selected_bg_color #6f9aa8;
+@define-color theme_selected_fg_color #0d1117;
+@define-color insensitive_fg_color #6e7681;
+@define-color borders #30363d;
+
+/* ---------- Windows and title bars ---------- */
+
+window,
+window.background,
+.background,
+dialog .dialog-vbox {
+  background-color: @mc_bg;
+  color: @mc_text;
+}
+
+headerbar,
+.titlebar,
+window .titlebar {
+  background: @mc_bg;
+  border-bottom: 1px solid @mc_border;
+  box-shadow: none;
+  color: @mc_text;
+}
+
+headerbar .title {
+  color: @mc_bright;
+  font-weight: 600;
+}
+
+headerbar .subtitle,
+.dim-label,
+label.dim-label {
+  color: @mc_muted;
+}
+
+separator {
+  background-color: @mc_border;
+}
+
+/* ---------- Tabs ---------- */
+
+notebook,
+notebook > stack:not(:only-child) {
+  background-color: @mc_bg;
+}
+
+notebook > header {
+  background-color: @mc_bg;
+  border-color: @mc_border;
+  box-shadow: none;
+}
+
+notebook > header tab {
+  color: @mc_muted;
+  background: transparent;
+  border: none;
+  box-shadow: none;
+  padding: 6px 14px;
+}
+
+notebook > header tab:hover {
+  color: @mc_text;
+  box-shadow: inset 0 -2px @mc_border;
+}
+
+notebook > header tab:checked {
+  color: @mc_bright;
+  box-shadow: inset 0 -2px @mc_accent;
+}
+
+/* ---------- Lists and panes ---------- */
+
+scrolledwindow,
+viewport,
+list,
+listbox,
+treeview.view,
+.view,
+iconview,
+textview text {
+  background-color: @mc_bg;
+  color: @mc_text;
+}
+
+frame > border,
+.frame {
+  border-color: @mc_border;
+}
+
+row {
+  background-color: transparent;
+}
+
+row:hover,
+treeview.view:hover {
+  background-color: alpha(@mc_bright, 0.04);
+}
+
+row:selected,
+treeview.view:selected,
+.view:selected,
+iconview:selected {
+  background-color: alpha(@mc_accent, 0.35);
+  color: @mc_bright;
+}
+
+/* ---------- Buttons and inputs ---------- */
+
+button {
+  background-color: @mc_surface;
+  background-image: none;
+  color: @mc_text;
+  border: 1px solid @mc_border;
+  border-radius: 8px;
+  box-shadow: none;
+  text-shadow: none;
+  -gtk-icon-shadow: none;
+}
+
+button:hover {
+  background-color: @mc_raised;
+  color: @mc_bright;
+}
+
+button:active,
+button:checked {
+  background-color: alpha(@mc_accent, 0.3);
+  border-color: @mc_accent;
+  color: @mc_bright;
+}
+
+button:disabled {
+  background-color: @mc_bg;
+  color: #6e7681;
+}
+
+button.flat,
+button.image-button.flat {
+  background-color: transparent;
+  border-color: transparent;
+}
+
+button.flat:hover {
+  background-color: @mc_raised;
+}
+
+button.destructive-action {
+  background-color: alpha(@mc_red, 0.35);
+  border-color: @mc_red;
+}
+
+button.suggested-action {
+  background-color: alpha(@mc_accent, 0.35);
+  border-color: @mc_accent;
+}
+
+entry,
+spinbutton {
+  background-color: @mc_surface;
+  background-image: none;
+  color: @mc_text;
+  caret-color: @mc_bright;
+  border: 1px solid @mc_border;
+  border-radius: 8px;
+  box-shadow: none;
+}
+
+entry:focus,
+spinbutton:focus {
+  border-color: @mc_accent;
+}
+
+/* ---------- Sliders and level meters ---------- */
+
+scale trough {
+  background-color: @mc_raised;
+  background-image: none;
+  border: none;
+  border-radius: 999px;
+  min-height: 6px;
+  min-width: 6px;
+}
+
+scale highlight {
+  background-color: @mc_accent;
+  background-image: none;
+  border: none;
+  border-radius: 999px;
+}
+
+scale slider {
+  background-color: @mc_bright;
+  background-image: none;
+  border: none;
+  border-radius: 999px;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.5);
+}
+
+scale slider:hover {
+  background-color: #ffffff;
+}
+
+scale marks,
+scale mark {
+  color: @mc_muted;
+}
+
+progressbar trough,
+levelbar trough {
+  background-color: @mc_raised;
+  background-image: none;
+  border: none;
+  border-radius: 999px;
+}
+
+progressbar progress,
+levelbar block.filled {
+  background-color: @mc_accent;
+  background-image: none;
+  border: none;
+  border-radius: 999px;
+}
+
+/* ---------- Switches, checks, radios ---------- */
+
+switch {
+  background-color: @mc_raised;
+  border: 1px solid @mc_border;
+  border-radius: 999px;
+}
+
+switch:checked {
+  background-color: @mc_accent;
+  border-color: @mc_accent;
+}
+
+switch slider {
+  background-color: @mc_bright;
+  background-image: none;
+  border: none;
+  border-radius: 999px;
+  box-shadow: none;
+}
+
+check,
+radio {
+  background-color: @mc_surface;
+  background-image: none;
+  border: 1px solid @mc_border;
+  color: @mc_bright;
+  box-shadow: none;
+}
+
+check:checked,
+radio:checked {
+  background-color: @mc_accent;
+  border-color: @mc_accent;
+}
+
+/* ---------- Menus, popovers, tooltips ---------- */
+
+menu,
+.menu,
+.context-menu,
+popover,
+popover.background {
+  background-color: @mc_surface;
+  border: 1px solid @mc_border;
+  color: @mc_text;
+}
+
+menuitem:hover,
+popover modelbutton:hover {
+  background-color: alpha(@mc_accent, 0.3);
+  color: @mc_bright;
+}
+
+tooltip,
+tooltip.background {
+  background-color: @mc_surface;
+  border: 1px solid @mc_border;
+  color: @mc_text;
+}
+
+infobar {
+  background-color: @mc_surface;
+  border-color: @mc_border;
+}
+
+/* Keyboard focus ring in the accent color instead of the theme's orange */
+*:focus {
+  outline-color: alpha(@mc_accent, 0.6);
+}
+
+button:focus:not(:checked):not(:hover) {
+  border-color: @mc_border;
+}
+
+/* Selected text and links in the accent color instead of the theme's orange */
+selection,
+entry selection,
+textview text selection,
+label selection {
+  background-color: alpha(@mc_accent, 0.5);
+  color: @mc_bright;
+}
+
+*:link,
+button.link,
+button.link > label {
+  color: @mc_accent;
+}

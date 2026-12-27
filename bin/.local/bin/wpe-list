@@ -1,0 +1,98 @@
+#!/usr/bin/env python3
+"""List Wallpaper Engine workshop wallpapers and whether linux-wallpaperengine can run them.
+
+Usage: wpe-list            all wallpapers, grouped by status
+       wpe-list deltarune  only titles containing "deltarune"
+"""
+import glob
+import json
+import os
+import struct
+import sys
+
+WORKSHOP = os.path.expanduser("~/.steam/steam/steamapps/workshop/content/431960")
+
+
+def read_sized_string(f):
+    (n,) = struct.unpack("<I", f.read(4))
+    return f.read(n).decode("utf-8", "replace")
+
+
+def scene_json_from_pkg(path):
+    """Return scene.json text from a Wallpaper Engine .pkg, or None."""
+    with open(path, "rb") as f:
+        if not read_sized_string(f).startswith("PKGV"):
+            return None
+        (count,) = struct.unpack("<I", f.read(4))
+        entries = []
+        for _ in range(count):
+            name = read_sized_string(f)
+            offset, length = struct.unpack("<II", f.read(8))
+            entries.append((name, offset, length))
+        base = f.tell()
+        for name, offset, length in entries:
+            if name == "scene.json":
+                f.seek(base + offset)
+                return f.read(length).decode("utf-8", "replace")
+    return None
+
+
+def scene_status(folder, project):
+    scene_file = project.get("file", "scene.json")
+    text = None
+    loose = os.path.join(folder, scene_file)
+    if os.path.isfile(loose):
+        with open(loose, encoding="utf-8", errors="replace") as f:
+            text = f.read()
+    else:
+        pkg = os.path.join(folder, "scene.pkg")
+        if os.path.isfile(pkg):
+            text = scene_json_from_pkg(pkg)
+    if text is None:
+        return "unknown"
+    try:
+        scene = json.loads(text)
+    except json.JSONDecodeError:
+        return "unknown"
+    projection = scene.get("general", {}).get("orthogonalprojection")
+    if not isinstance(projection, dict):
+        return "3D-no"
+    if projection.get("auto") or ("width" in projection and "height" in projection):
+        return "ok"
+    return "3D-no"
+
+
+def main():
+    needle = " ".join(sys.argv[1:]).lower()
+    rows = []
+    for project_path in glob.glob(os.path.join(WORKSHOP, "*", "project.json")):
+        folder = os.path.dirname(project_path)
+        try:
+            with open(project_path, encoding="utf-8", errors="replace") as f:
+                project = json.load(f)
+        except (OSError, json.JSONDecodeError):
+            continue
+        title = str(project.get("title", "")).strip()
+        if needle and needle not in title.lower():
+            continue
+        kind = str(project.get("type", "?")).lower()
+        if kind == "video":
+            status = "ok"
+        elif kind == "scene":
+            status = scene_status(folder, project)
+        elif kind == "web":
+            status = "maybe"
+        else:
+            status = "unknown"
+        rows.append((status, kind, os.path.basename(folder), title))
+
+    order = {"ok": 0, "maybe": 1, "unknown": 2, "3D-no": 3}
+    rows.sort(key=lambda r: (order.get(r[0], 9), r[1], r[3].lower()))
+    print(f"{'STATUS':8} {'TYPE':6} {'ID':12} TITLE")
+    for status, kind, wid, title in rows:
+        print(f"{status:8} {kind:6} {wid:12} {title}")
+    print("\nok = should run, maybe = web wallpaper (hit or miss), 3D-no = 3D camera, not supported yet")
+
+
+if __name__ == "__main__":
+    main()

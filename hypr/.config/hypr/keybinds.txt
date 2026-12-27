@@ -1,0 +1,40 @@
+SUPER (tap)              App launcher: type to search, Enter to open
+SUPER + /                This cheat sheet
+SUPER + Q                Terminal
+SUPER + K                KARURA terminal
+SUPER + E                Files
+SUPER + C                Close window
+SUPER + H                Minimize window (in the minimized view: restore it)
+SUPER + SHIFT + H        Show or hide minimized windows
+SUPER + F                Fullscreen
+SUPER + SHIFT + F        Maximize (bar stays visible)
+SUPER + V                Float or tile the window
+ALT + TAB                Switch windows
+SUPER + ARROWS           Focus the window in that direction
+SUPER + SHIFT + ARROWS   Move the window
+SUPER + CTRL + ARROWS    Resize the window (hold)
+SUPER + LEFT DRAG        Move the window with the mouse
+SUPER + RIGHT DRAG       Resize the window with the mouse
+SUPER + 1..0             Go to workspace 1..10
+SUPER + SHIFT + 1..0     Send the window to workspace 1..10
+SUPER + SCROLL           Next or previous workspace
+3-FINGER SWIPE           Next or previous workspace
+SUPER + S                Show or hide the scratchpad
+SUPER + SHIFT + S        Send the window to the scratchpad
+SUPER + J                Flip split direction
+SUPER + P                Pseudo-tile
+SUPER + M                Log out
+SUPER + TAB              Next workspace
+SUPER + SHIFT + TAB      Previous workspace
+SUPER + SHIFT + N        Send the window to a new empty workspace
+SUPER + N                Notification center
+PRINT                    Screenshot an area (copied + saved)
+SHIFT + PRINT            Screenshot the whole screen
+ALT + PRINT              Screenshot the focused window
+SUPER + SHIFT + R        Record an area (again to stop)
+SUPER + ALT + R          Record the screen (again to stop)
+SUPER + CTRL + R         Record the screen with sound
+SUPER + CTRL + SHIFT + R Record this workspace in the background, with sound
+SUPER + SHIFT + P        Screenshot an area
+SUPER + ALT + P          Screenshot the whole screen
+SUPER + CTRL + P         Screenshot the focused window

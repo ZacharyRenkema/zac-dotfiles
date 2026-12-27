@@ -1,0 +1,70 @@
+diff --git a/src/WallpaperEngine/Application/ApplicationContext.cpp b/src/WallpaperEngine/Application/ApplicationContext.cpp
+index e86f750..e9b7205 100644
+--- a/src/WallpaperEngine/Application/ApplicationContext.cpp
++++ b/src/WallpaperEngine/Application/ApplicationContext.cpp
+@@ -575,6 +575,10 @@ void ApplicationContext::loadSettingsFromArgv () {
+ 	.help ("Disables mouse interaction with the backgrounds")
+ 	.flag ()
+ 	.action ([this] (const std::string& value) -> void { this->settings.mouse.enabled = false; });
++    configurationGroup.add_argument ("--nearest")
++	.help ("Upscales the final frame with nearest filtering, keeps low resolution pixel art scenes sharp")
++	.flag ()
++	.action ([this] (const std::string& value) -> void { this->settings.render.nearestFilter = true; });
+     configurationGroup.add_argument ("--disable-parallax")
+ 	.help ("Disables parallax effect for the backgrounds")
+ 	.flag ()
+diff --git a/src/WallpaperEngine/Application/ApplicationContext.h b/src/WallpaperEngine/Application/ApplicationContext.h
+index 6a73fe9..3d01e0f 100644
+--- a/src/WallpaperEngine/Application/ApplicationContext.h
++++ b/src/WallpaperEngine/Application/ApplicationContext.h
+@@ -148,6 +148,8 @@ public:
+ 		/** Which wlr-layer-shell layer to use for desktop backgrounds */
+ 		WAYLAND_LAYER layer;
+ 	    } wayland;
++	    /** Upscale the final frame with nearest filtering (sharp pixel art) */
++	    bool nearestFilter;
+ 	} render;
+ 
+ 	/**
+@@ -222,6 +224,7 @@ public:
+             .wayland = {
+                 .layer = WAYLAND_LAYER_BOTTOM,
+             },
++            .nearestFilter = false,
+         },
+         .audio = {
+             .enabled = true,
+diff --git a/src/WallpaperEngine/Render/CWallpaper.cpp b/src/WallpaperEngine/Render/CWallpaper.cpp
+index d0f7eab..f29ea87 100644
+--- a/src/WallpaperEngine/Render/CWallpaper.cpp
++++ b/src/WallpaperEngine/Render/CWallpaper.cpp
+@@ -287,6 +287,16 @@ void CWallpaper::render (
+     // activate scene texture
+     glActiveTexture (GL_TEXTURE0);
+     glBindTexture (GL_TEXTURE_2D, this->getWallpaperTexture ());
++
++    // scenes render at their own projection size, which for pixel art can be
++    // tiny; nearest filtering keeps the upscale sharp instead of smeared
++    const bool nearest = this->getContext ().getApp ().getContext ().settings.render.nearestFilter;
++
++    if (nearest) {
++	glTexParameteri (GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_NEAREST);
++	glTexParameteri (GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_NEAREST);
++    }
++
+     // set uniforms and attribs
+     glEnableVertexAttribArray (this->a_TexCoord);
+     glBindBuffer (GL_ARRAY_BUFFER, this->m_texCoordBuffer);
+@@ -302,6 +312,12 @@ void CWallpaper::render (
+     glBindBuffer (GL_ARRAY_BUFFER, this->m_texCoordBuffer);
+     glDrawArrays (GL_TRIANGLES, 0, 6);
+ 
++    // restore the default so effects sampling this texture next frame are unchanged
++    if (nearest) {
++	glTexParameteri (GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
++	glTexParameteri (GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR);
++    }
++
+ #if !NDEBUG
+     glPopDebugGroup ();
+ #endif /* !NDEBUG */

@@ -1,0 +1,76 @@
+#!/usr/bin/env bash
+# Builds and installs Walker (launcher) and Elephant (its backend) on Ubuntu 24.04.
+# Re-run it any time to update: it pulls the latest source and rebuilds.
+# Binaries go to ~/.local/bin, Elephant providers to /etc/xdg/elephant/providers.
+set -euo pipefail
+
+SRC="$HOME/.local/src"
+BIN="$HOME/.local/bin"
+GO=/usr/lib/go-1.26/bin/go
+PROVIDERS="desktopapplications providerlist calc files clipboard runner symbols websearch menus aptpackages bluetooth wireplumber"
+
+step() { printf '\n\033[1;35m== %s\033[0m\n' "$1"; }
+
+fetch() {
+    if [ -d "$SRC/$1/.git" ]; then
+        git -C "$SRC/$1" pull --ff-only
+    else
+        git clone "$2" "$SRC/$1"
+    fi
+}
+
+mkdir -p "$SRC" "$BIN"
+
+step "1/5 Build and runtime dependencies (apt)"
+sudo apt install -y git curl meson ninja-build pkg-config libgtk-4-dev libwayland-dev \
+    wayland-protocols protobuf-compiler libpoppler-glib-dev libcairo2-dev golang-1.26-go \
+    qalc wl-clipboard fd-find
+
+# Ubuntu names the fd binary fdfind, the files provider calls fd
+if ! command -v fd >/dev/null; then
+    sudo ln -sf /usr/bin/fdfind /usr/local/bin/fd
+fi
+
+step "2/5 gtk4-layer-shell 1.3.0 (not packaged for 24.04)"
+if pkg-config --exists gtk4-layer-shell-0; then
+    echo "already installed: $(pkg-config --modversion gtk4-layer-shell-0)"
+else
+    rm -rf "$SRC/gtk4-layer-shell"
+    git clone --depth 1 --branch v1.3.0 https://github.com/wmww/gtk4-layer-shell.git "$SRC/gtk4-layer-shell"
+    cd "$SRC/gtk4-layer-shell"
+    meson setup build --prefix=/usr/local -Dexamples=false -Ddocs=false -Dtests=false \
+        -Dintrospection=false -Dvapi=false
+    ninja -C build
+    sudo ninja -C build install
+    sudo ldconfig
+fi
+
+step "3/5 Rust toolchain (rustup, leaves your shell config alone)"
+if [ ! -x "$HOME/.cargo/bin/cargo" ]; then
+    curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y --no-modify-path
+fi
+CARGO="$HOME/.cargo/bin/cargo"
+
+step "4/5 Walker"
+fetch walker https://github.com/abenz1267/walker.git
+cd "$SRC/walker"
+"$CARGO" build --release
+install -Dm755 target/release/walker "$BIN/walker"
+
+step "5/5 Elephant and providers (Go downloads the toolchain it needs)"
+fetch elephant https://github.com/abenz1267/elephant.git
+cd "$SRC/elephant/cmd/elephant"
+"$GO" build -buildvcs=false -trimpath -o elephant
+install -Dm755 elephant "$BIN/elephant"
+
+for p in $PROVIDERS; do
+    echo "-- provider: $p"
+    cd "$SRC/elephant/internal/providers/$p"
+    "$GO" build -buildvcs=false -buildmode=plugin -trimpath
+    sudo install -Dm755 "$p.so" "/etc/xdg/elephant/providers/$p.so"
+done
+
+step "Done"
+echo "walker:   $("$BIN/walker" --version 2>/dev/null || echo installed)"
+echo "elephant: $BIN/elephant"
+echo "providers: $(ls /etc/xdg/elephant/providers | tr '\n' ' ')"

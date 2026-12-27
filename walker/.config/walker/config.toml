@@ -1,0 +1,16 @@
+# Walker settings. Only what differs from the defaults goes here,
+# the full default list is at ~/.local/src/walker/resources/config.toml
+theme = "blackglass"
+
+# No F1/F2 labels on results
+hide_quick_activation = true
+
+# The hint bar along the bottom shows what keys do in the Bluetooth,
+# audio and Wi-Fi menus
+hide_action_hints = false
+
+# Audio menu: Enter switches to the highlighted speaker, headphones or mic
+[providers.actions]
+wireplumber = [
+  { action = "set_default_device", label = "use this", bind = "Return", after = "AsyncReload", default = true },
+]
